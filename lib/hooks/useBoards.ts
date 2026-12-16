@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Board, Column, JobApplication } from "../models/models.types";
-import { updateJobApplication } from "../actions/job-applications";
+import { deleteJobApplication, updateJobApplication } from "../actions/job-applications";
 
 export function useBoard(initialBoard?: Board | null) {
   const [board, setBoard] = useState<Board | null>(initialBoard || null);
@@ -86,5 +86,20 @@ export function useBoard(initialBoard?: Board | null) {
     }
   }
 
-  return { board, columns, error, moveJob };
+  async function deleteJob(jobApplicationId: string) {
+    setColumns((prev) =>
+      prev.map((col) => ({
+        ...col,
+        jobApplications: col.jobApplications.filter((job) => job._id !== jobApplicationId),
+      }))
+    );
+
+    try {
+      await deleteJobApplication(jobApplicationId);
+    } catch (err) {
+      console.error("Error", err);
+    }
+  }
+
+  return { board, columns, error, moveJob, deleteJob };
 }
