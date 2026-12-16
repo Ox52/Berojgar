@@ -43,6 +43,6 @@ export async function signOut() {
     headers: await headers(),
   });
   if (result.success) {
-    redirect("/sign-in");
+    redirect("/");
   }
 }
