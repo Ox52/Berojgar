@@ -59,18 +59,18 @@ export default function SignUp(){
     return(
         
 
-        <div className=" flex min-h-[calc(100vh-4rem)] items-center justify-center bg-white p-4">
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
 
 
-       <Card className="w-full max-w-md border-gray-200 shadow-lg">
+       <Card className="w-full max-w-md border-border bg-[#22252A] shadow-lg">
         
 
         <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-black">
-                 Sign-Up
+            <CardTitle className="text-2xl font-semibold text-white">
+                 Sign up
             </CardTitle>
 
-            <CardDescription className="text-gray-600">
+            <CardDescription className="text-muted-foreground">
             Create an account to start tracking your job applications
             </CardDescription>
         </CardHeader>
@@ -78,28 +78,29 @@ export default function SignUp(){
         <form  className="space-y-4" onSubmit={handelSubmit}>
 
             <CardContent className="space-y-4">
-                <div className="space-y-4">
+                {error && <p className="rounded-[8px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-red-300">{error}</p>}
+                <div className="space-y-2">
 
-                    <Label htmlFor="name" className="text-gray-700">Name</Label>
-                    <Input id="name" placeholder="jhon" type="text" value={name} onChange={(e)=>SetName(e.target.value)} className="border-gray-300 focus:border-primary focus:ring-primary" required/>
+                    <Label htmlFor="name">Name</Label>
+                    <Input id="name" placeholder="Your name" type="text" value={name} onChange={(e)=>SetName(e.target.value)} required/>
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-2">
 
-                    <Label htmlFor="email" className="text-gray-700" >Email</Label>
-                    <Input id="email" placeholder="jhon@gmail.com" type="email" value={email} onChange={(e)=>SetEmail(e.target.value)}  className="border-gray-300 focus:border-primary focus:ring-primary" required/>
+                    <Label htmlFor="email" >Email</Label>
+                    <Input id="email" placeholder="you@example.com" type="email" value={email} onChange={(e)=>SetEmail(e.target.value)} required/>
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-2">
 
-                    <Label htmlFor="password" className="text-gray-700">Password</Label>
-                    <Input id="password" placeholder="jhon" type="password" value={password} onChange={(e)=>SetPassword(e.target.value)}  className="border-gray-300 focus:border-primary focus:ring-primary" minLength={8 }required/>
+                    <Label htmlFor="password">Password</Label>
+                    <Input id="password" placeholder="Create a password" type="password" value={password} onChange={(e)=>SetPassword(e.target.value)} minLength={8 }required/>
                 </div>
 
             </CardContent>
 
             <CardFooter className="flex flex-col space-y-4">
-                <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={loading}>{loading ?"creating an acccount...": "Sign-Up"}</Button>
+                <Button type="submit" className="w-full" disabled={loading}>{loading ?"Creating account...": "Create account"}</Button>
                 
-                <p className="text-center text-sm text-gray-600">Already have an account? <Link href="/sign-in" className="font-medium text-primary hover:underline">Sign In</Link></p>
+                <p className="text-center text-sm text-muted-foreground">Already have an account? <Link href="/sign-in" className="font-medium text-[#4C8DF6] hover:underline">Sign in</Link></p>
             </CardFooter>
         </form>
        </Card>

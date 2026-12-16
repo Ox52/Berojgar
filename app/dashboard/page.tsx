@@ -36,11 +36,14 @@ async function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="container mx-auto p-6">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-black">Job Hunt</h1>
-          <p className="text-gray-600">Track your job applications</p>
+    <div className="min-h-screen">
+      <div className="mx-auto max-w-[1600px] px-6 py-8">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-1 text-sm font-medium text-muted-foreground">Workspace</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">Berojgar</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Track and manage your job applications</p>
+          </div>
         </div>
         <KanbanBoard board={board} userId={session.user.id} />
       </div>
