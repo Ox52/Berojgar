@@ -2,7 +2,7 @@
 
 import { JobApplication, Column } from "@/lib/models/models.types";
 import { Card, CardContent } from "./ui/card";
-import { Edit2, ExternalLink, MoreVertical, Plus, Trash2 } from "lucide-react";
+import { Edit2, ExternalLink, MoreVertical, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,12 +30,14 @@ interface JobApplicationCardProps {
   job: JobApplication;
   columns: Column[];
   dragHandleProps?: React.HTMLAttributes<HTMLElement>;
+  onDelete?: (id: string) => Promise<void>;
 }
 
 export default function JobApplicationCard({
   job,
   columns,
   dragHandleProps,
+  onDelete,
 }: JobApplicationCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -71,13 +73,16 @@ export default function JobApplicationCard({
 
   async function handleDelete() {
     try {
+      if (onDelete) {
+        await onDelete(job._id);
+        return;
+      }
       const result = await deleteJobApplication(job._id);
-
       if (result.error) {
         console.error("Failed to delete job application:", result.error);
       }
     } catch (err) {
-      console.error("Failed to move job application: ", err);
+      console.error("Failed to delete job application: ", err);
     }
   }
 
@@ -93,48 +98,54 @@ export default function JobApplicationCard({
   return (
     <>
       <Card
-        className="cursor-pointer transition-shadow hover:shadow-lg bg-white group shadow-sm"
+        className="group cursor-grab rounded-[10px] border border-border bg-[#2A2E35] py-0 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4A4F59] hover:shadow-md active:cursor-grabbing"
         {...dragHandleProps}
       >
         <CardContent className="p-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-sm mb-1">{job.position}</h3>
-              <p className="text-xs text-muted-foreground mb-2">
-                {job.company}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+                {job.location || "Job application"}
               </p>
+              <h3 className="mb-1 text-sm font-semibold leading-snug text-white">{job.position}</h3>
+              <p className="text-xs text-muted-foreground">{job.company}</p>
               {job.description && (
-                <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
-                  {job.description}
-                </p>
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground/90">{job.description}</p>
               )}
-              {job.tags && job.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {job.tags.map((tag, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300"
-                    >
-                      {tag}
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {job.tags && job.tags.length > 0 ? (
+                    job.tags.slice(0, 2).map((tag, index) => (
+                      <span
+                        key={index}
+                        className="rounded-md border border-border bg-[#333842] px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                      >
+                        {tag}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-[11px] text-muted-foreground/70">
+                      {job.salary || "No tags"}
                     </span>
-                  ))}
+                  )}
                 </div>
-              )}
-              {job.jobUrl && (
-                <a
-                  href={job.jobUrl}
-                  target="_blank"
-                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-1"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+                {job.jobUrl && (
+                  <a
+                    href={job.jobUrl}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#4C8DF6] transition-colors hover:text-[#7AAAF8]"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    Link
+                  </a>
+                )}
+              </div>
             </div>
             <div className="flex items-start gap-1">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-6 w-6">
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground opacity-70 hover:opacity-100">
                     <MoreVertical className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -147,20 +158,14 @@ export default function JobApplicationCard({
                     <>
                       {columns
                         .filter((c) => c._id !== job.columnId)
-                        .map((column, key) => (
-                          <DropdownMenuItem
-                            key={key}
-                            onClick={() => handleMove(column._id)}
-                          >
+                        .map((column) => (
+                          <DropdownMenuItem key={column._id} onClick={() => handleMove(column._id)}>
                             Move to {column.name}
                           </DropdownMenuItem>
                         ))}
                     </>
                   )}
-                  <DropdownMenuItem
-                    className="text-destructive"
-                    onClick={() => handleDelete()}
-                  >
+                  <DropdownMenuItem className="text-destructive" onClick={() => handleDelete()}>
                     <Trash2 className="mr-2 h-4 w-4" />
                     Delete
                   </DropdownMenuItem>

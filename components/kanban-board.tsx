@@ -5,8 +5,8 @@ import {
   Award,
   Calendar,
   CheckCircle2,
+  GripVertical,
   Mic,
-  MoreHorizontal,
   MoreVertical,
   Trash2,
   XCircle,
@@ -51,26 +51,11 @@ interface ColConfig {
   icon: React.ReactNode;
 }
 const COLUMN_CONFIG: Array<ColConfig> = [
-  {
-    color: "bg-cyan-500",
-    icon: <Calendar className="h-4 w-4" />,
-  },
-  {
-    color: "bg-purple-500",
-    icon: <CheckCircle2 className="h-4 w-4" />,
-  },
-  {
-    color: "bg-green-500",
-    icon: <Mic className="h-4 w-4" />,
-  },
-  {
-    color: "bg-yellow-500",
-    icon: <Award className="h-4 w-4" />,
-  },
-  {
-    color: "bg-red-500",
-    icon: <XCircle className="h-4 w-4" />,
-  },
+  { color: "bg-[#4C8DF6]", icon: <Calendar className="h-4 w-4" /> },
+  { color: "bg-[#9B8AFB]", icon: <CheckCircle2 className="h-4 w-4" /> },
+  { color: "bg-[#1FBF8F]", icon: <Mic className="h-4 w-4" /> },
+  { color: "bg-[#F2C94C]", icon: <Award className="h-4 w-4" /> },
+  { color: "bg-[#EB5757]", icon: <XCircle className="h-4 w-4" /> },
 ];
 
 function DroppableColumn({
@@ -78,74 +63,76 @@ function DroppableColumn({
   config,
   boardId,
   sortedColumns,
+  onDeleteJob,
 }: {
   column: Column;
   config: ColConfig;
   boardId: string;
   sortedColumns: Column[];
+  onDeleteJob: (id: string) => Promise<void>;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: column._id,
-    data: {
-      type: "column",
-      columnId: column._id,
-    },
+    data: { type: "column", columnId: column._id },
   });
 
-  const sortedJobs =
-    column.jobApplications?.sort((a, b) => a.order - b.order) || [];
+  const sortedJobs = column.jobApplications?.sort((a, b) => a.order - b.order) || [];
   return (
-    <Card className="min-w-[300px] flex-shrink-0 shadow-md p-0">
-      <CardHeader
-        className={`${config.color} text-white rounded-t-lg pb-3 pt-3`}
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {config.icon}
-            <CardTitle className="text-white text-base font-semibold">
-              {column.name}
-            </CardTitle>
+    <Card className="flex w-[340px] min-w-[340px] flex-shrink-0 gap-0 overflow-hidden rounded-[12px] border border-border bg-[#22252A] py-0 shadow-sm">
+      <CardHeader className="border-b border-border px-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className={`h-2.5 w-2.5 rounded-full ${config.color}`} />
+            <CardTitle className="text-sm font-semibold text-white">{column.name}</CardTitle>
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2A2E35] px-1.5 text-[11px] font-medium text-muted-foreground">
+              {sortedJobs.length}
+            </span>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 text-white hover:bg-white/20"
-              >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem className="text-destructive">
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete Column
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-1">
+            <div className="text-muted-foreground">{config.icon}</div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-white">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem className="text-destructive">
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete Column
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </CardHeader>
 
       <CardContent
         ref={setNodeRef}
-        className={`space-y-2 pt-4 bg-gray-50/50 min-h-[400px] rounded-b-lg ${
-          isOver ? "ring-2 ring-blue-500" : ""
+        className={`flex min-h-[420px] flex-col gap-3 rounded-b-[12px] px-3 py-3 transition-colors duration-200 ${
+          isOver ? "bg-primary/5 ring-1 ring-inset ring-primary/40" : "bg-[#22252A]"
         }`}
       >
-        <SortableContext
-          items={sortedJobs.map((job) => job._id)}
-          strategy={verticalListSortingStrategy}
-        >
-          {sortedJobs.map((job, key) => (
+        <SortableContext items={sortedJobs.map((job) => job._id)} strategy={verticalListSortingStrategy}>
+          {sortedJobs.map((job) => (
             <SortableJobCard
-              key={key}
+              key={job._id}
               job={{ ...job, columnId: job.columnId || column._id }}
               columns={sortedColumns}
+              onDelete={onDeleteJob}
             />
           ))}
         </SortableContext>
 
-        <CreateJobApplicationDialog columnId={column._id} boardId={boardId} />
+        {sortedJobs.length === 0 && (
+          <div className="flex min-h-[120px] items-center justify-center rounded-[10px] border border-dashed border-border/80 bg-[repeating-linear-gradient(-45deg,#2A2E35,#2A2E35_10px,#26292F_10px,#26292F_20px)] px-4 text-center text-xs text-muted-foreground">
+            Drop applications here
+          </div>
+        )}
+
+        <div className="mt-auto pt-1">
+          <CreateJobApplicationDialog columnId={column._id} boardId={boardId} />
+        </div>
       </CardContent>
     </Card>
   );
@@ -154,9 +141,11 @@ function DroppableColumn({
 function SortableJobCard({
   job,
   columns,
+  onDelete,
 }: {
   job: JobApplication;
   columns: Column[];
+  onDelete: (id: string) => Promise<void>;
 }) {
   const {
     attributes,
@@ -184,6 +173,7 @@ function SortableJobCard({
         job={job}
         columns={columns}
         dragHandleProps={{ ...attributes, ...listeners }}
+        onDelete={onDelete}
       />
     </div>
   );
@@ -191,7 +181,7 @@ function SortableJobCard({
 
 export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const { columns, moveJob } = useBoard(board);
+  const { columns, moveJob, deleteJob } = useBoard(board);
 
   const sortedColumns = columns?.sort((a, b) => a.order - b.order) || [];
 
@@ -316,7 +306,7 @@ export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
         <div className="flex gap-4 overflow-x-auto pb-4">
           {sortedColumns.map((col, key) => {
             const config = COLUMN_CONFIG[key] || {
-              color: "bg-gray-500",
+              color: "bg-[#6B7280]",
               icon: <Calendar className="h-4 w-4" />,
             };
             return (
@@ -326,6 +316,7 @@ export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
                 config={config}
                 boardId={board._id}
                 sortedColumns={sortedColumns}
+                onDeleteJob={deleteJob}
               />
             );
           })}
@@ -335,7 +326,7 @@ export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
       <DragOverlay>
         {activeJob ? (
           <div className="opacity-50">
-            <JobApplicationCard job={activeJob} columns={sortedColumns} />
+            <JobApplicationCard job={activeJob} columns={sortedColumns} onDelete={deleteJob} />
           </div>
         ) : null}
       </DragOverlay>

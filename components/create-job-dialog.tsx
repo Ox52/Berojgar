@@ -69,11 +69,11 @@ export default function CreateJobApplicationDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          variant="outline"
-          className="w-full mb-4 justify-start text-muted-foreground border-dashed border-2 hover:border-solid hover:bg-muted/50"
+          variant="ghost"
+          className="w-full justify-start rounded-[10px] border border-dashed border-border bg-transparent px-3 text-muted-foreground hover:border-[#5A5F69] hover:bg-[#2A2E35] hover:text-white"
         >
           <Plus className="mr-2 h-4 w-4" />
-          Add Job
+          Add job
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
